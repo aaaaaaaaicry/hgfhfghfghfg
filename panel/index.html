@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Key Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🔐 KEY PANEL</h1>
+
+    <div class="card">
+        <h3>Gerar Key</h3>
+        <input id="days" type="number" placeholder="Dias (ex: 7)">
+        <button onclick="generate()">Gerar</button>
+    </div>
+
+    <div class="card">
+        <h3>Keys Ativas</h3>
+        <div id="keys"></div>
+    </div>
+
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+async function generate() {
+    const days = document.getElementById("days").value;
+
+    const res = await fetch(API + "/generate", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ days: Number(days) })
+    });
+
+    const data = await res.json();
+    alert("Key gerada: " + data.key);
+
+    load();
+}
+
+async function load() {
+    const res = await fetch(API + "/keys");
+    const data = await res.json();
+
+    const box = document.getElementById("keys");
+    box.innerHTML = "";
+
+    data.keys.forEach(k => {
+        const div = document.createElement("div");
+        div.className = "key";
+
+        div.innerHTML = `
+            <div>
+                <b>${k.key}</b><br>
+                Expira: ${new Date(k.expires).toLocaleString()}
+            </div>
+            <button onclick="del('${k.key}')">X</button>
+        `;
+
+        box.appendChild(div);
+    });
+}
+
+async function del(key) {
+    await fetch(API + "/delete", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ key })
+    });
+
+    load();
+}
+
+load();
+</script>
+
+</body>
+</html>

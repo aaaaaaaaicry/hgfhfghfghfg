@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="center">
+    <h2>🔐 Admin Login</h2>
+
+    <input id="pass" type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+async function login() {
+    const password = document.getElementById("pass").value;
+
+    const res = await fetch("/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ password })
+    });
+
+    const data = await res.json();
+
+    if (data.status === "ok") {
+        localStorage.setItem("auth", "true");
+        window.location.href = "/dashboard.html";
+    } else {
+        document.getElementById("msg").innerText = "Senha errada";
+    }
+}
+</script>
+
+</body>
+</html>
